@@ -100,6 +100,12 @@ window.__ModuleLoader__.load({
       aboutNoRoutes: '还没有写入路由；完成任意一个渠道的向导后会出现在这里', aboutNativeNote: 'DSH 原生 deepseek-official，不写入 llm-pi-ai',
       aboutSourcesTitle: '目录说明与数据来源', aboutDirectoryNote: '免费额度由各平台提供并可能随时调整，请以官网当期规则为准；部分免费档的数据可能被用于改进模型，请勿发送敏感信息。',
       aboutLiveNote: '目录额度来自原型目录（核对至 {quotaChecked}，更新于 {updated}）；OpenRouter 免费清单会额外尝试实时同步。', loadedBadge: '● 已加载',
+      updateTitle: '版本更新', updateSub: '只从 GitHub 读取公开版本信息，不读取 Key，也不会上传本机配置',
+      updateCurrent: '当前版本 v{version}', updateChecking: '正在检查更新…', updateIdle: '尚未检查更新', updateUpToDate: '已是最新版本',
+      updateAvailable: '发现新版本 v{version}', updateAvailableShort: '新版本 v{version}', updateFailed: '暂时无法检查更新',
+      updateCheck: '检查更新', updateCheckBusy: '正在检查…', updateOpenSource: '查看版本来源 ↗',
+      updateHint: '这里只检测版本，不会自动下载或安装。请通过 DSH 插件管理或市场更新，或按安装方式重新安装最新版本。',
+      updateNotesTitle: '更新说明', updateCheckedAt: '上次检查：{time}', updateLastKnown: '上次成功检查：v{version}（{time}）',
       manageDefaultDesc: '当前默认渠道：新会话会默认使用它。下面可以测试连接、更换密钥或移除渠道。',
       manageEnabledDesc: '已启用：可以在 DSH 的模型菜单里直接选用。下面可以测试连接、更换密钥或移除渠道。',
       manageDisabledDesc: '已保存但当前不可用：模型来源存在，但缺少可用的 API Key，或对应的路由没有激活。可以更换密钥，或移除这个渠道。',
@@ -176,6 +182,7 @@ window.__ModuleLoader__.load({
         bad_request: '请求格式不正确，请重试。', bad_origin: '请求来源校验失败，已拒绝这次操作。', auth_error: '无法通过 DSH 本机认证，请刷新页面后再试。', cancelled: '操作已取消。', internal_error: '插件内部出错，请重试。', unknown: '操作失败，请稍后再试。',
         providerDetail: '官方返回：{detail}', key_missing: '已连接的渠道找不到可用的 API Key，请重新填写。', no_fallback_default: '移除后没有其他可用的默认模型，已取消移除。请先在 DSH「设置 → 模型」里设置另一个默认模型。',
         default_switch_failed: '默认模型切换失败，已取消移除并恢复原配置。', credential_remove_failed: '凭据清理失败，已恢复原配置。', externally_managed: 'API Key 仍由启动环境提供，已取消移除并恢复原配置；请从环境变量中移除后再刷新。',
+        update_source_unavailable: '暂时无法检查更新：GitHub 上的版本信息不可用。请检查网络或代理后重试。',
       },
       probe: {
         invalid_key: { title: '密钥无效或已失效', desc: '平台没有接受这个 API Key。常见原因：Key 复制不完整、在控制台里已被删除、或者粘成了别的平台的 Key。', tip1: '回控制台重新复制完整的 Key（注意前后不要带空格）', tip2: '确认创建 Key 后点过保存 / 启用', tip3: '还不行就在控制台删掉重建一个，名字填 dsh 再试', hint: '换一个 Key 再试，通常 30 秒搞定。' },
@@ -223,6 +230,12 @@ window.__ModuleLoader__.load({
       aboutNoRoutes: "No routes yet. Finish any channel's wizard and it will appear here.", aboutNativeNote: "DSH native deepseek-official; no llm-pi-ai entry is written",
       aboutSourcesTitle: "Catalog notes and sources", aboutDirectoryNote: "Free allowances are supplied by each provider and can change; follow the provider's current terms. Some free tiers may use inputs to improve models — do not send sensitive information.",
       aboutLiveNote: "Quotas come from the prototype catalog (checked {quotaChecked}, updated {updated}); the OpenRouter free list is additionally refreshed live when reachable.", loadedBadge: "● Loaded",
+      updateTitle: "Version updates", updateSub: "Only public version metadata is read from GitHub; no keys or local configuration are sent",
+      updateCurrent: "Current version v{version}", updateChecking: "Checking for updates…", updateIdle: "Not checked yet", updateUpToDate: "Up to date",
+      updateAvailable: "New version v{version} available", updateAvailableShort: "New version v{version}", updateFailed: "Could not check for updates",
+      updateCheck: "Check for updates", updateCheckBusy: "Checking…", updateOpenSource: "View version source ↗",
+      updateHint: "This only detects versions; it never downloads or installs anything. Update through DSH plugin management or the market, or reinstall the latest version as described in the install guide.",
+      updateNotesTitle: "Release notes", updateCheckedAt: "Last checked: {time}", updateLastKnown: "Last successful check: v{version} ({time})",
       manageDefaultDesc: "Current default channel: new sessions use it by default. You can test the connection, replace the key, or remove the channel below.",
       manageEnabledDesc: "Enabled: choose it directly from DSH's model menu. You can test the connection, replace the key, or remove the channel below.",
       manageDisabledDesc: "Saved but currently unavailable: the model source exists, but it has no usable API key or its route is not active. Replace the key or remove this channel.",
@@ -299,6 +312,7 @@ window.__ModuleLoader__.load({
         bad_request: "The request format is invalid. Please try again.", bad_origin: "The request origin check failed, so the operation was refused.", auth_error: "DSH could not authenticate this local request. Refresh the page and try again.", cancelled: "The operation was cancelled.", internal_error: "The plugin hit an internal error. Please try again.", unknown: "The operation failed. Please try again.",
         providerDetail: "Provider response: {detail}", key_missing: "The connected channel has no usable API key. Enter it again.", no_fallback_default: "No other default model is available after removal, so removal was cancelled. Set another default in DSH Settings → Models first.",
         default_switch_failed: "Switching the default failed, so removal was cancelled and the previous configuration was restored.", credential_remove_failed: "Cleaning up the credential failed, so the previous configuration was restored.", externally_managed: "The API key is still supplied by the ambient environment, so removal was cancelled and the previous configuration was restored. Remove it from the environment and refresh.",
+        update_source_unavailable: "Could not check for updates: version information on GitHub is unavailable. Check your network or proxy and try again.",
       },
       probe: {
         invalid_key: { title: "Invalid or expired key", desc: "The platform did not accept this API key. Common causes: the key was copied incompletely, deleted in the console, or belongs to a different provider.", tip1: "Copy the complete key again (no leading or trailing spaces)", tip2: "Confirm you saved / enabled the key after creating it", tip3: "Delete and recreate it in the console, name it dsh, and try again", hint: "Try another key — usually takes 30 seconds." },
@@ -318,6 +332,7 @@ window.__ModuleLoader__.load({
       'default_unavailable', 'default_save_failed', 'not_connected', 'model_not_configured', 'unknown_provider',
       'unsupported_channel', 'bad_request', 'bad_origin', 'auth_error', 'cancelled', 'internal_error', 'unknown',
       'key_missing', 'no_fallback_default', 'default_switch_failed', 'credential_remove_failed', 'externally_managed',
+      'update_source_unavailable',
     ]);
     const KEY_REASONS = new Set(['empty', 'too_long', 'too_short', 'characters', 'env_line', 'quotes', 'bearer_prefix']);
     const PROBE_CATEGORIES = ['invalid_key', 'forbidden', 'rate_limited', 'timeout', 'privacy', 'generic'];
@@ -388,6 +403,10 @@ window.__ModuleLoader__.load({
       .fm-pill-red { background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 9%, var(--dsw-alias-bg-layer-1)); color: var(--dsw-alias-label-primary); border-color: color-mix(in srgb, var(--dsw-alias-state-error-primary) 38%, transparent); }
       .fm-pill-blue { background: color-mix(in srgb, var(--dsw-alias-brand-primary) 6%, var(--dsw-alias-bg-layer-1)); color: var(--dsw-alias-label-primary); border-color: var(--dsw-alias-border-l2); }
       .fm-pill-idle, .fm-pill-grey { background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-secondary); border-color: var(--dsw-alias-border-l1); }
+      .fm-update-pill { cursor: pointer; font-family: inherit; appearance: none; transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease; }
+      .fm-update-pill:hover { background: color-mix(in srgb, var(--dsw-alias-state-success-primary) 16%, var(--dsw-alias-bg-layer-1)); border-color: color-mix(in srgb, var(--dsw-alias-state-success-primary) 52%, transparent); }
+      .fm-update-pill:active { transform: scale(.97); }
+      .fm-update-pill:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 2px; }
       .fm-logo { display: inline-flex; align-items: center; justify-content: center; flex: none; font-weight: 800; letter-spacing: .2px; line-height: 1; user-select: none; }
       .fm-hero { display: flex; align-items: stretch; justify-content: space-between; gap: 18px; flex-wrap: wrap; padding: 18px 20px; border-radius: 16px; border: 1px solid var(--dsw-alias-border-l2); background: color-mix(in srgb, var(--dsw-alias-brand-primary) 5%, var(--dsw-alias-bg-layer-1)); }
       .fm-hero-main { flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
@@ -460,6 +479,8 @@ window.__ModuleLoader__.load({
       .fm-callout-amber { background: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 8%, var(--dsw-alias-bg-layer-1)); border-color: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 36%, var(--dsw-alias-border-l1)); }
       .fm-callout-red { background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 6%, var(--dsw-alias-bg-layer-1)); border-color: color-mix(in srgb, var(--dsw-alias-state-error-primary) 34%, var(--dsw-alias-border-l1)); }
       .fm-callout-grey { background: var(--dsw-alias-bg-layer-2); }
+      .fm-update-card-new { border-color: color-mix(in srgb, var(--dsw-alias-state-success-primary) 38%, var(--dsw-alias-border-l2)); background: color-mix(in srgb, var(--dsw-alias-state-success-primary) 4%, var(--dsw-alias-bg-layer-1)); }
+      .fm-release-notes { margin: 0; padding: 10px; border-radius: 10px; border: 1px solid var(--dsw-alias-border-l2); background: var(--dsw-alias-bg-base); color: var(--dsw-alias-label-secondary); font-family: inherit; font-size: 11.5px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 200px; overflow: auto; }
       .fm-feedback { display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px; border-radius: 11px; border: 1px solid var(--dsw-alias-border-l2); background: var(--dsw-alias-bg-layer-1); font-size: 12.5px; overflow-wrap: anywhere; }
       .fm-feedback > svg { flex: none; margin-top: 2px; }
       .fm-feedback-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
@@ -647,7 +668,7 @@ window.__ModuleLoader__.load({
         }
         .fm-spinner { animation-duration: 2s !important; animation-iteration-count: infinite !important; }
         .fm-btn:hover:not(:disabled), .fm-btn:active:not(:disabled), .fm-close:hover:not(:disabled) svg, .fm-card:hover, .fm-prov:hover, .fm-sidebar-btn:active, .fm-tab:hover, .fm-chip:hover,
-        .fm-tab:active, .fm-chip:active, .fm-close:active:not(:disabled), .fm-eye:active { transform: none !important; }
+        .fm-tab:active, .fm-chip:active, .fm-close:active:not(:disabled), .fm-eye:active, .fm-update-pill:active { transform: none !important; }
       }
       @media (max-width: 720px) {
         .fm-topbar { padding: 10px 12px; gap: 8px 10px; }
@@ -731,6 +752,17 @@ window.__ModuleLoader__.load({
       return { main, detail };
     }
 
+    /**
+     * Update checks talk to GitHub rather than a model provider, so their raw
+     * diagnostics use a neutral label and the localized message stays visible.
+     */
+    function updateCheckErrorResult(t, result) {
+      if (!result || typeof result !== 'object') return { main: t('error.unknown'), detail: null };
+      const main = t(ERROR_CODES.has(result.code) ? 'error.' + result.code : 'error.unknown');
+      const detail = typeof result.detail === 'string' && result.detail.trim() ? result.detail.trim() : null;
+      return { main, detail };
+    }
+
     async function callApi(path, options = {}) {
       let response;
       try {
@@ -799,6 +831,7 @@ window.__ModuleLoader__.load({
         shield: [h('path', { key: 'p', d: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z' })],
         trash: [h('path', { key: 'p', d: 'M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6' })],
         refresh: [h('path', { key: 'p', d: 'M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5' })],
+        arrowUp: [h('path', { key: 'p', d: 'M12 19V5M5 12l7-7 7 7' })],
         eye: [h('path', { key: 'p', d: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z' }), h('circle', { key: 'c', cx: 12, cy: 12, r: 3 })],
         eyeoff: [h('path', { key: 'p', d: 'M9.88 9.88a3 3 0 1 0 4.24 4.24M10.73 5.08A10.43 10.43 0 0 1 12 5c6.5 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68M6.61 6.61A13.5 13.5 0 0 0 2 12s3.5 7 10 7a9.74 9.74 0 0 0 5.39-1.61M2 2l20 20' })],
         clock: [h('circle', { key: 'c', cx: 12, cy: 12, r: 10 }), h('path', { key: 'p', d: 'M12 6v6l4 2' })],
@@ -1092,7 +1125,7 @@ window.__ModuleLoader__.load({
         h('div', { className: 'fm-callout fm-callout-grey' }, h(Icon, { name: 'info', size: 15 }), h('span', null, t('otherProvidersNote'))));
     }
 
-    function AboutView({ t, directory, statuses, openRouter, version }) {
+    function AboutView({ t, directory, statuses, openRouter, version, updateInfo, updateState, updateError, onCheckUpdate }) {
       const statusList = Object.values(statuses).filter(s => s.owned || s.enabled);
       const enabled = statusList.filter(s => s.enabled);
       const credentials = statusList.filter(s => s.keyConfigured);
@@ -1105,6 +1138,20 @@ window.__ModuleLoader__.load({
           : openRouter?.error
             ? 'openRouterFallbackLabel'
             : 'openRouterPendingLabel';
+      const currentVersion = updateInfo?.current || version;
+      const hasUpdate = Boolean(updateInfo?.ok && updateInfo.updateAvailable);
+      const updateStatus = updateState === 'checking'
+        ? t('updateChecking')
+        : updateState === 'error'
+          ? t('updateFailed')
+          : updateInfo?.ok
+            ? (hasUpdate ? fmt(t, 'updateAvailable', { version: updateInfo.latest }) : t('updateUpToDate'))
+            : t('updateIdle');
+      const updateTone = updateState === 'error' ? 'amber' : hasUpdate ? 'green' : 'grey';
+      const sourceHref = updateInfo?.ok && typeof updateInfo.sourceUrl === 'string'
+        && updateInfo.sourceUrl.startsWith('https://github.com/')
+        ? updateInfo.sourceUrl
+        : null;
       return h(React.Fragment, null,
         h('section', { className: 'fm-prov' },
           h('div', { className: 'fm-prov-top' },
@@ -1118,6 +1165,32 @@ window.__ModuleLoader__.load({
             h('div', { className: 'fm-stat', style: { flex: '1 1 0' } }, h('b', null, directory.presets.length), h('span', null, t('statPresets'))),
             h('div', { className: 'fm-stat', style: { flex: '1 1 0' } }, h('b', null, enabled.length), h('span', null, t('statEnabled'))),
             h('div', { className: 'fm-stat', style: { flex: '1 1 0' } }, h('b', null, totalModels), h('span', null, t('aboutStatsModels'))))),
+        h('div', { className: 'fm-section-head' }, h(Icon, { name: 'refresh', size: 15 }), h('b', null, t('updateTitle')), h('span', null, t('updateSub'))),
+        h('div', { className: 'fm-prov fm-update-card' + (hasUpdate ? ' fm-update-card-new' : '') },
+          h('div', { className: 'fm-prov-top' },
+            h('div', { style: { minWidth: 0 } },
+              h('div', { className: 'fm-prov-name' }, fmt(t, 'updateCurrent', { version: currentVersion })),
+              h('div', { className: 'fm-prov-sub' }, updateState === 'ready' && updateInfo?.ok ? fmt(t, 'updateCheckedAt', { time: formatDateTime(updateInfo.checkedAt) }) : t('updateSub'))),
+            h('div', { style: { marginLeft: 'auto' } }, h('span', { role: 'status', 'aria-live': 'polite' }, h(Pill, { tone: updateTone }, updateState === 'checking' ? h(Spinner) : null, updateStatus)))),
+          updateState === 'error' && updateInfo?.ok
+            ? h('div', { className: 'fm-callout fm-callout-amber' }, h(Icon, { name: 'alert', size: 14 }), h('span', null, fmt(t, 'updateLastKnown', { version: updateInfo.latest, time: formatDateTime(updateInfo.checkedAt) })))
+            : null,
+          updateState === 'error' && updateError
+            ? h('div', { className: 'fm-callout fm-callout-amber' }, h(Icon, { name: 'alert', size: 14 }),
+              h('div', { className: 'fm-feedback-body' },
+                h('span', null, updateError.main),
+                updateError.detail ? h('span', { className: 'fm-sum-ss' }, updateError.detail) : null))
+            : null,
+          hasUpdate && updateInfo.releaseNotes
+            ? h('details', { className: 'fm-details' }, h('summary', null, t('updateNotesTitle')), h('pre', { className: 'fm-release-notes' }, updateInfo.releaseNotes))
+            : null,
+          h('p', { className: 'fm-dw-sub' }, t('updateHint')),
+          h('div', { className: 'fm-prov-foot' },
+            h(Btn, {
+              size: 'sm', tone: hasUpdate ? 'primary' : 'white', disabled: updateState === 'checking',
+              onClick: () => { if (typeof onCheckUpdate === 'function') onCheckUpdate(true); },
+            }, updateState === 'checking' ? h(Spinner) : h(Icon, { name: 'refresh', size: 14 }), updateState === 'checking' ? t('updateCheckBusy') : t('updateCheck')),
+            sourceHref ? h(Btn, { size: 'sm', href: sourceHref }, t('updateOpenSource'), h(Icon, { name: 'external', size: 13 })) : null)),
         h('div', { className: 'fm-section-head' }, h(Icon, { name: 'key', size: 15 }), h('b', null, t('aboutCredTitle')), h('span', null, t('aboutCredSub'))),
         credentials.length === 0 ? h('div', { className: 'fm-empty' }, t('aboutNoCred')) : h('div', { className: 'fm-sum' },
           credentials.map(s => h('div', { key: s.channelId, className: 'fm-sum-row' },
@@ -1498,6 +1571,9 @@ window.__ModuleLoader__.load({
       const [testingId, setTestingId] = useState(null);
       const [defaultingId, setDefaultingId] = useState(null);
       const [defaultOverride, setDefaultOverride] = useState(null);
+      const [updateInfo, setUpdateInfo] = useState(null);
+      const [updateState, setUpdateState] = useState('idle');
+      const [updateError, setUpdateError] = useState(null);
       const wizardPresence = useExitPresence(wizard, motionMs(EXIT_MS.drawer), exitWizardSnapshot);
       const confirmPresence = useExitPresence(confirm, motionMs(EXIT_MS.confirm));
       const closingLayer = wizardPresence.closing || confirmPresence.closing;
@@ -1516,6 +1592,7 @@ window.__ModuleLoader__.load({
       const alive = useRef(true);
       const seq = useRef(0);
       const probeSeq = useRef(0);
+      const updateSeq = useRef(0);
       const tRef = useRef(t);
       tRef.current = t;
 
@@ -1552,6 +1629,21 @@ window.__ModuleLoader__.load({
         if (!initial) setRefreshing(false);
       }, []);
 
+      const checkUpdates = useCallback(async (force) => {
+        const mySeq = ++updateSeq.current;
+        setUpdateState('checking');
+        setUpdateError(null);
+        const result = await callApi('/update-check' + (force ? '?force=1' : ''));
+        if (!alive.current || mySeq !== updateSeq.current) return;
+        if (result && result.ok) {
+          setUpdateInfo(result);
+          setUpdateState('ready');
+        } else {
+          setUpdateError(updateCheckErrorResult(tRef.current, result));
+          setUpdateState('error');
+        }
+      }, []);
+
       useEffect(() => {
         alive.current = true;
         (async () => {
@@ -1560,6 +1652,10 @@ window.__ModuleLoader__.load({
         })();
         return () => { alive.current = false; };
       }, [refreshCatalog]);
+
+      useEffect(() => {
+        void checkUpdates(false);
+      }, [checkUpdates]);
 
       useEffect(() => {
         if (!toast) return undefined;
@@ -1602,7 +1698,7 @@ window.__ModuleLoader__.load({
       const statuses = catalog?.channels || {};
       const directory = catalog?.directory || null;
       const defaultSel = defaultOverride || catalog?.defaultSelection || null;
-      const version = catalog?.version || '0.2.1';
+      const version = catalog?.version || updateInfo?.current || '0.3.0';
       const presetByChannel = directory ? new Map(directory.presets.map(p => [p.channelId, p])) : new Map();
       const channelById = directory ? new Map(directory.channels.map(c => [c.id, c])) : new Map();
 
@@ -1817,6 +1913,7 @@ window.__ModuleLoader__.load({
       const topPill = view === 'models'
         ? h(Pill, { tone: enabledCount ? 'green' : 'grey' }, fmt(t, 'channelsEnabledBadge', { count: enabledCount }))
         : h(Pill, { tone: 'grey' }, h(Icon, { name: 'clock', size: 12 }), fmt(t, 'directoryUpdated', { date: directory.updatedAt }));
+      const headerUpdateAvailable = Boolean(updateInfo?.ok && updateInfo.updateAvailable && updateState !== 'error' && updateInfo.latest !== version);
       const onTabKeyDown = (event) => {
         const current = VIEW_ORDER.indexOf(view);
         let next = null;
@@ -1839,6 +1936,12 @@ window.__ModuleLoader__.load({
             h('div', { className: 'fm-brand-text' }, h('h1', { className: 'fm-title' }, headerTitle), h('p', { className: 'fm-sub' }, headerSub))),
           h('div', { className: 'fm-top-actions' },
             topPill,
+            headerUpdateAvailable ? h('button', {
+              type: 'button', className: 'fm-pill fm-pill-green fm-update-pill',
+              title: fmt(t, 'updateAvailable', { version: updateInfo.latest }),
+              'aria-label': fmt(t, 'updateAvailable', { version: updateInfo.latest }),
+              onClick: () => setView('about'),
+            }, h(Icon, { name: 'arrowUp', size: 12 }), fmt(t, 'updateAvailableShort', { version: updateInfo.latest })) : null,
             h(Btn, { tone: 'ghost', size: 'sm', onClick: () => refreshCatalog('refresh', false), disabled: refreshing }, refreshing ? h(Spinner) : h(Icon, { name: 'refresh', size: 14 }), refreshing ? t('refreshing') : t('refreshCatalog')),
             onClose ? h('button', { type: 'button', className: 'fm-close', onClick: onClose, 'aria-label': t('close') }, h(Icon, { name: 'x', size: 17 })) : null),
           h('nav', { className: 'fm-tabs', role: 'tablist', 'aria-label': t('navCenter'), onKeyDown: onTabKeyDown },
@@ -1849,7 +1952,7 @@ window.__ModuleLoader__.load({
           h('div', { key: view, className: 'fm-view' },
             view === 'center' ? h(CenterView, { t, directory, statuses, defaultSel, filter, quick, query, openRouter: catalog.openRouter, onFilter: (value) => { setFilter(value); setQuick(false); }, onQuick: () => { setFilter('all'); setQuick(value => !value); }, onQuery: setQuery, onWizard: openWizard, onSetDefault: handleSetDefault, defaultingId }) : null,
             view === 'models' ? h(ModelsView, { t, directory, statuses, defaultSel, testingId, defaultingId, onWizard: openWizard, onTest: handleTest, onSetDefault: handleSetDefault, onRemove: askRemove }) : null,
-            view === 'about' ? h(AboutView, { t, directory, statuses, openRouter: catalog.openRouter, version }) : null)),
+            view === 'about' ? h(AboutView, { t, directory, statuses, openRouter: catalog.openRouter, version, updateInfo, updateState, updateError, onCheckUpdate: checkUpdates }) : null)),
         h('footer', { className: 'fm-footnote' }, h('span', null, directory.disclaimer || t('aboutDirectoryNote')), h('span', null, '·'), h('span', null, fmt(t, 'quotaChecked', { date: directory.quotaCheckedAt }))),
         wizardDisplay && wizardChannel ? h(WizardDrawer, {
           t, wizard: wizardDisplay, closing: wizardPresence.closing, channel: wizardChannel, preset: wizardPreset, status: wizardStatus, defaultSel, testingId, defaultingId,

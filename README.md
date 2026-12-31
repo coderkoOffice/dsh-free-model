@@ -59,9 +59,19 @@
 ### 关于插件
 
 - 插件版本、目录 schema、已启用渠道和模型数量。
+- 版本更新卡片：当前版本、自动/手动检查更新、已是最新/发现新版本/检查失败状态、检查时间、更新说明与版本来源链接。
 - 本机凭据的脱敏值及对应凭据引用（只列实际已配置的凭据）。
 - 所有已保存的提供商路由（包括暂时不可用）、协议、接入地址和模型。
 - 目录来源、目录/额度日期与免责声明。
+
+### 版本更新
+
+- 打开面板后后台自动检查一次；手动点击“检查更新”会带 `force=1` 绕过缓存。发现新版本时顶栏出现“新版本 vX”按钮，点击进入“关于插件”；“关于插件”里展示当前版本、检查状态、上次检查时间、更新说明（发布版提供时）和版本来源链接。
+- Host 只读取公开的版本元数据：GitHub 最新正式 Release（`releases/latest`）和 `main` 分支的 `package.json`；两者都不可用时，先通过 GitHub Contents API 读取同一份文件，再用 jsDelivr 镜像作为最后回退。不会读取或上传 API Key、本机配置，也不会下载、执行或安装远程代码。
+- 取 Release 与 `main` 中**更高**的版本；版本相同时采用 Release，以保留发布说明和发布页链接。这样既覆盖“从源码安装、只更新了 main”，也覆盖“只发布了 Release”。支持 `v` 前缀、预发布标识和构建元数据；无效版本不会被当作更新。
+- 成功结果缓存 10 分钟，失败缓存 60 秒；并发检查共享一个请求。`GET /update-check?force=1` 强制重新检查。
+- 仓库为空、Release 不存在且 `main` 也读取不到、网络/代理不可达时，返回 `update_source_unavailable`，界面显示原因和重试入口。若此前成功检查过，界面会保留并标注“上次成功检查”，不会把旧结果一直冒充最新状态。
+- 只检测，不自动升级。更新方式是由用户通过 DSH 插件管理/市场更新，或按安装说明重新安装；插件不调用安装或更新写接口。
 
 ### 动画与交互
 
@@ -120,6 +130,7 @@
 | 方法与路径 | 用途 |
 | --- | --- |
 | `GET /health` | 匿名健康检查与插件版本 |
+| `GET /update-check`、`GET /update-check?force=1` | 检查 GitHub Release 与 `main` 中的版本，返回最新版本、是否可更新、发布说明与来源链接；缓存 10 分钟，`force=1` 绕过 |
 | `GET /catalog`、`GET /catalog?refresh=1` | 返回目录、10 个预设状态、默认选择、OpenRouter 实时状态；刷新版会等待远程清单 |
 | `POST /probe` | 用临时 Key 探测指定渠道/模型，不存储 |
 | `POST /save` | 验证并保存渠道；参数为 `channelId`、`apiKey`、`models`、`asDefault` |
@@ -133,6 +144,7 @@
 
 - 目录数据是用户给定原型的随附目录：29 个渠道、10 个预设、3 个来源、4 个待核实渠道；更新日期为 2026-12-28，额度核对日期为 2026-12-06。除 OpenRouter 名单外，额度和模型 ID 没有在本次逐一再次核实。
 - 刷新 OpenRouter 清单只访问公开的 `https://openrouter.ai/api/v1/models`；目录额度日期是原型数据，不会因刷新改变。
+- 检查更新只访问公开版本元数据：`https://api.github.com/repos/coderkoOffice/dsh-free-model/releases/latest`、`https://raw.githubusercontent.com/coderkoOffice/dsh-free-model/main/package.json`、回退用的 `https://api.github.com/repos/coderkoOffice/dsh-free-model/contents/package.json?ref=main`，以及最后的 `https://cdn.jsdelivr.net/gh/coderkoOffice/dsh-free-model@main/package.json`。只读取版本号、发布日期、发布说明和发布页地址；不会向这些请求附加 Key 或 DSH 配置。
 - 用户粘贴的 Key 只由 Host 发送到所选渠道的官方接口用于测试；保存后仅写入本机 DSH 凭据库。前端、日志、错误详情和结果里只显示脱敏值。
 - OpenRouter 免费端点可能使用请求数据。遇到相关错误时界面会明确提示训练/发布提示词的共享风险，并提供隐私设置链接。
 - 停用插件不会删除已保存的模型来源或本机凭据；可在“模型”里移除，或到 DSH“设置 → 模型”管理。
@@ -144,7 +156,7 @@
 - `index.js`：Host 入口，注册同源 prefix 路由与健康检查匿名策略。
 - `lib/catalog.js`：原型目录数据（29 个渠道、10 个预设、来源和 watchlist）。
 - `lib/providers.js`：预设、免费模型过滤、Key 格式校验、请求构造、错误分类、凭据引用和路由避让。
-- `lib/runtime.js`：配置/凭据编排、回滚、默认模型、移除与 HTTP API。
+- `lib/runtime.js`：配置/凭据编排、回滚、默认模型、移除、版本更新检查与 HTTP API。
 - `client.js`：中心页、模型页、关于页、四步向导、管理抽屉、确认框、Toast 与中英文字典。
 - `locale/*.json`：插件管理器元数据（标题与说明）。
 - `tests/`：Host、Client 测试和合成 Key 网络探针。

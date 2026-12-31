@@ -42,7 +42,7 @@ const syntheticKeys = {
 async function probeCatalog() {
   try {
     const response = await fetch('https://openrouter.ai/api/v1/models', {
-      headers: { accept: 'application/json', 'user-agent': 'DSH-Free-Model-Center/0.2.1' },
+      headers: { accept: 'application/json', 'user-agent': 'DSH-Free-Model-Center/0.3.0' },
       signal: AbortSignal.timeout(15_000),
     })
     console.log('openrouter catalog HTTP', response.status)

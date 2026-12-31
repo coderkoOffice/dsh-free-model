@@ -1,6 +1,6 @@
 {
   "name": "@local/dsh-free-models",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "private": true,
   "description": "免费模型中心：29 个可领取额度的渠道、10 个一键接入预设、四步接入向导、渠道管理与旧配置兼容。",
   "repository": {

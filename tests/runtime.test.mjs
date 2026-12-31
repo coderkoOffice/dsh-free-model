@@ -10,7 +10,7 @@ import {
   PROVIDER_BY_ID,
   fallbackOpenRouterModels,
 } from '../lib/providers.js'
-import { API_PREFIX, createFreeModelsRuntime } from '../lib/runtime.js'
+import { API_PREFIX, PLUGIN_VERSION, compareSemver, createFreeModelsRuntime } from '../lib/runtime.js'
 
 const VALID_KEY = 'sk-or-v1-abcdefghijklmnopqrstuvwxyz'
 const GROQ_KEY = 'gsk_1234567890abcdef'
@@ -234,6 +234,37 @@ function fakeFetch(options = {}) {
   return fn
 }
 
+const UPDATE_URLS = {
+  release: 'https://api.github.com/repos/coderkoOffice/dsh-free-model/releases/latest',
+  main: 'https://raw.githubusercontent.com/coderkoOffice/dsh-free-model/main/package.json',
+  contents: 'https://api.github.com/repos/coderkoOffice/dsh-free-model/contents/package.json?ref=main',
+  mirror: 'https://cdn.jsdelivr.net/gh/coderkoOffice/dsh-free-model@main/package.json',
+}
+
+function githubContents(version) {
+  const body = { version }
+  return {
+    encoding: 'base64',
+    size: Buffer.byteLength(JSON.stringify(body)),
+    content: Buffer.from(JSON.stringify(body)).toString('base64'),
+  }
+}
+
+function updateFetch(handlers = {}) {
+  const calls = []
+  const fn = async (url) => {
+    const key = Object.keys(UPDATE_URLS).find(name => UPDATE_URLS[name] === String(url))
+    calls.push(key ?? String(url))
+    const handler = key === undefined ? undefined : handlers[key]
+    if (handler === undefined) return response(404, { message: 'Not Found' })
+    if (handler instanceof Error) throw handler
+    if (typeof handler === 'function') return handler()
+    return response(handler.status ?? 200, handler.body ?? handler)
+  }
+  fn.calls = calls
+  return fn
+}
+
 function legacyContext() {
   return createFakeContext({
     config: {
@@ -269,7 +300,7 @@ test('catalog exposes 29 channels, 10 real presets, and legacy routes already co
   })
   const catalog = await runtime.catalog(true)
   assert.equal(catalog.ok, true)
-  assert.equal(catalog.version, '0.2.1')
+  assert.equal(catalog.version, '0.3.0')
   assert.equal(catalog.configAvailable, true)
   assert.equal(catalog.directory.schema, 'dsh-free-model/catalog@1')
   assert.equal(catalog.directory.channels.length, 29)
@@ -945,6 +976,142 @@ test('removing a native DeepSeek credential clears it and moves an affected defa
   assert.deepEqual(ctx.state.defaultSelection, { provider: 'deepseek-account', model: 'deepseek-flash' })
 })
 
+test('update check reports a newer GitHub release, sanitizes its page, and caches until forced', async () => {
+  const releaseUrl = 'https://github.com/coderkoOffice/dsh-free-model/releases/tag/v0.4.0'
+  const handlers = {
+    main: { body: { version: '0.3.1' } },
+    release: {
+      body: {
+        tag_name: 'v0.4.0',
+        html_url: releaseUrl,
+        body: '- 新增版本更新检查\n- 修复若干问题',
+        published_at: '2026-12-30T08:00:00Z',
+      },
+    },
+  }
+  const fetch = updateFetch(handlers)
+  const runtime = createFreeModelsRuntime(createFakeContext(), { fetch })
+  const first = await runtime.updateCheck()
+  assert.equal(first.ok, true)
+  assert.equal(first.current, '0.3.0')
+  assert.equal(first.latest, '0.4.0')
+  assert.equal(first.updateAvailable, true)
+  assert.equal(first.source, 'release')
+  assert.equal(first.sourceUrl, releaseUrl)
+  assert.equal(first.releaseNotes, '- 新增版本更新检查\n- 修复若干问题')
+  assert.equal(first.publishedAt, '2026-12-30T08:00:00Z')
+  assert.equal(first.cached, false)
+  assert.deepEqual(fetch.calls, ['release', 'main'])
+
+  handlers.release = {
+    body: { tag_name: 'v0.5.0', html_url: 'https://evil.example/release', body: '' },
+  }
+  const cached = await runtime.updateCheck()
+  assert.equal(cached.latest, '0.4.0')
+  assert.equal(cached.cached, true)
+  assert.deepEqual(fetch.calls, ['release', 'main'])
+
+  const forced = await runtime.updateCheck(true)
+  assert.equal(forced.latest, '0.5.0')
+  assert.equal(forced.updateAvailable, true)
+  assert.equal(forced.cached, false)
+  assert.equal(forced.sourceUrl, 'https://github.com/coderkoOffice/dsh-free-model/releases')
+  assert.equal(forced.releaseNotes, null)
+  assert.deepEqual(fetch.calls, ['release', 'main', 'release', 'main'])
+})
+
+test('update check falls back from releases to main and the jsDelivr mirror, and treats equal or older versions as current', async () => {
+  const mainRuntime = createFreeModelsRuntime(createFakeContext(), {
+    fetch: updateFetch({ main: { body: { version: '0.3.1' } } }),
+  })
+  const main = await mainRuntime.updateCheck()
+  assert.equal(main.ok, true)
+  assert.equal(main.latest, '0.3.1')
+  assert.equal(main.updateAvailable, true)
+  assert.equal(main.source, 'main')
+  assert.equal(main.sourceUrl, 'https://github.com/coderkoOffice/dsh-free-model')
+  assert.equal(main.releaseNotes, null)
+
+  const both = await createFreeModelsRuntime(createFakeContext(), {
+    fetch: updateFetch({ release: { body: { tag_name: 'v0.4.0' } }, main: { body: { version: '0.4.1' } } }),
+  }).updateCheck()
+  assert.equal(both.ok, true)
+  assert.equal(both.latest, '0.4.1')
+  assert.equal(both.updateAvailable, true)
+  assert.equal(both.source, 'main')
+  assert.equal(both.sourceUrl, 'https://github.com/coderkoOffice/dsh-free-model')
+
+  const contentsFetch = updateFetch({ contents: { body: githubContents('0.3.2') } })
+  const contents = await createFreeModelsRuntime(createFakeContext(), { fetch: contentsFetch }).updateCheck()
+  assert.equal(contents.ok, true)
+  assert.equal(contents.latest, '0.3.2')
+  assert.equal(contents.updateAvailable, true)
+  assert.equal(contents.source, 'main')
+  assert.deepEqual(contentsFetch.calls, ['release', 'main', 'contents'])
+
+  const mirrorFetch = updateFetch({ mirror: { body: { version: '0.3.0' } } })
+  const mirror = await createFreeModelsRuntime(createFakeContext(), { fetch: mirrorFetch }).updateCheck()
+  assert.equal(mirror.ok, true)
+  assert.equal(mirror.latest, '0.3.0')
+  assert.equal(mirror.updateAvailable, false)
+  assert.equal(mirror.source, 'mirror')
+  assert.deepEqual(mirrorFetch.calls, ['release', 'main', 'contents', 'mirror'])
+
+  const older = await createFreeModelsRuntime(createFakeContext(), {
+    fetch: updateFetch({ release: { body: { tag_name: 'v0.2.9' } } }),
+  }).updateCheck()
+  assert.equal(older.ok, true)
+  assert.equal(older.updateAvailable, false)
+  assert.equal(older.latest, '0.2.9')
+})
+
+test('update check fails explicitly when no source is reachable and shares one in-flight request', async () => {
+  const failingFetch = updateFetch({
+    release: new Error('socket hang up'),
+    main: new Error('socket hang up'),
+    mirror: new Error('socket hang up'),
+  })
+  const failed = await createFreeModelsRuntime(createFakeContext(), { fetch: failingFetch }).updateCheck()
+  assert.equal(failed.ok, false)
+  assert.equal(failed.code, 'update_source_unavailable')
+  assert.equal(failed.current, '0.3.0')
+  assert.match(failed.detail, /socket hang up/)
+  assert.equal(failed.updateAvailable, undefined)
+  assert.deepEqual(failingFetch.calls, ['release', 'main', 'contents', 'mirror'])
+
+  let openGate
+  const gate = new Promise(resolve => { openGate = resolve })
+  const pendingFetch = updateFetch({
+    release: async () => {
+      await gate
+      return response(200, { tag_name: 'v0.6.0', html_url: 'https://github.com/coderkoOffice/dsh-free-model/releases/tag/v0.6.0' })
+    },
+  })
+  const runtime = createFreeModelsRuntime(createFakeContext(), { fetch: pendingFetch })
+  const first = runtime.updateCheck()
+  const second = runtime.updateCheck()
+  assert.deepEqual(pendingFetch.calls, ['release', 'main'])
+  openGate()
+  const [a, b] = await Promise.all([first, second])
+  assert.equal(a.latest, '0.6.0')
+  assert.equal(b.latest, '0.6.0')
+  assert.deepEqual(pendingFetch.calls, ['release', 'main'])
+})
+
+test('SemVer comparison handles v prefixes, prereleases, build metadata, and invalid values', () => {
+  assert.equal(compareSemver('0.4.0', '0.3.9'), 1)
+  assert.equal(compareSemver('v0.4.0', '0.4.0'), 0)
+  assert.equal(compareSemver('0.4.0', '0.4.1'), -1)
+  assert.equal(compareSemver('0.4.0', '0.4.0+build.5'), 0)
+  assert.equal(compareSemver('0.4.0-beta.1', '0.4.0'), -1)
+  assert.equal(compareSemver('0.4.0-beta.1', '0.4.0-alpha.9'), 1)
+  assert.equal(compareSemver('0.4.0-beta.2', '0.4.0-beta.10'), -1)
+  assert.equal(compareSemver('0.4.0-1', '0.4.0-alpha'), -1)
+  assert.equal(compareSemver('not-a-version', '0.4.0'), null)
+  assert.equal(compareSemver('0.4', '0.4.0'), null)
+  assert.equal(PLUGIN_VERSION, '0.3.0')
+})
+
 function fakeResponseRecorder() {
   return {
     statusCode: null,
@@ -985,7 +1152,7 @@ test('HTTP handler exposes health and catalog; POST routes enforce methods, orig
   const health = fakeResponseRecorder()
   await runtime.handle(fakeRequest('GET', `${API_PREFIX}/health`), health)
   assert.equal(health.statusCode, 200)
-  assert.deepEqual(health.json(), { ok: true, plugin: '@local/dsh-free-models', version: '0.2.1' })
+  assert.deepEqual(health.json(), { ok: true, plugin: '@local/dsh-free-models', version: '0.3.0' })
 
   const get = fakeResponseRecorder()
   await runtime.handle(fakeRequest('GET', `${API_PREFIX}/catalog`), get)
@@ -1031,6 +1198,29 @@ test('HTTP handler exposes health and catalog; POST routes enforce methods, orig
   assert.equal(good.json().ok, true)
 })
 
+test('HTTP handler exposes update check over GET, rejects other methods, and keeps it authenticated', async () => {
+  const runtime = createFreeModelsRuntime(createFakeContext(), {
+    fetch: updateFetch({ release: { body: { tag_name: 'v0.4.0', html_url: 'https://github.com/coderkoOffice/dsh-free-model/releases/tag/v0.4.0' } } }),
+  })
+  const get = fakeResponseRecorder()
+  await runtime.handle(fakeRequest('GET', `${API_PREFIX}/update-check`), get)
+  assert.equal(get.statusCode, 200)
+  assert.equal(get.headers['cache-control'], 'no-store')
+  assert.equal(get.json().ok, true)
+  assert.equal(get.json().latest, '0.4.0')
+  assert.equal(get.json().updateAvailable, true)
+
+  const forced = fakeResponseRecorder()
+  await runtime.handle(fakeRequest('GET', `${API_PREFIX}/update-check?force=1`), forced)
+  assert.equal(forced.statusCode, 200)
+  assert.equal(forced.json().cached, false)
+
+  const wrongMethod = fakeResponseRecorder()
+  await runtime.handle(fakeRequest('POST', `${API_PREFIX}/update-check`, {}), wrongMethod)
+  assert.equal(wrongMethod.statusCode, 405)
+  assert.equal(wrongMethod.json().code, 'method_not_allowed')
+})
+
 test('host entry registers one prefix route that keeps health anonymous and everything else authenticated', () => {
   assert.deepEqual(inject, ['webServer', 'configEditor', 'credentials', 'llm'])
   let registration = null
@@ -1060,6 +1250,7 @@ test('host entry registers one prefix route that keeps health anonymous and ever
   assert.equal(typeof registration.auth, 'function')
   assert.equal(registration.auth({ url: new URL(`http://127.0.0.1:59293${API_PREFIX}/health`) }), 'anonymous')
   assert.equal(registration.auth({ url: new URL(`http://127.0.0.1:59293${API_PREFIX}/catalog`) }), 'required')
+  assert.equal(registration.auth({ url: new URL(`http://127.0.0.1:59293${API_PREFIX}/update-check`) }), 'required')
   assert.equal(registration.auth({ url: new URL(`http://127.0.0.1:59293${API_PREFIX}/save`) }), 'required')
   assert.equal(cleanups.length, 1)
 })

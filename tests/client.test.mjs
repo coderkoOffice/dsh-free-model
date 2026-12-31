@@ -60,6 +60,9 @@ test('client module registers under its package id with matching flat bilingual 
     'verificationPending', 'manageUnverifiedDesc',
     'openRouterStaleTitle', 'openRouterStaleCached', 'openRouterStaleFallback',
     'openRouterLiveLabel', 'openRouterStaleLabel', 'openRouterFallbackLabel', 'openRouterPendingLabel',
+    'updateTitle', 'updateSub', 'updateCurrent', 'updateChecking', 'updateIdle', 'updateUpToDate',
+    'updateAvailable', 'updateAvailableShort', 'updateFailed', 'updateCheck', 'updateCheckBusy',
+    'updateOpenSource', 'updateHint', 'updateNotesTitle', 'updateCheckedAt', 'updateLastKnown',
   ]) {
     assert.ok(Object.hasOwn(en, required), `missing UI key: ${required}`)
     assert.ok(Object.hasOwn(zh, required), `missing UI key: ${required}`)
@@ -262,4 +265,32 @@ test('modal, drawer, confirm, and toast motion has real exits and reduced-motion
   assert.match(reduced[1], /\.fm-spinner \{ animation-duration: 2s !important; animation-iteration-count: infinite !important; \}/)
   assert.match(reduced[1], /\.fm-btn:hover:not\(:disabled\)/)
   assert.ok(source.includes('window.matchMedia(\'(prefers-reduced-motion: reduce)\')'))
+})
+
+test('update detection is wired to the host, checks once on open, and exposes a safe manual check in About', () => {
+  assert.ok(source.includes("callApi('/update-check' + (force ? '?force=1' : ''))"))
+  assert.ok(source.includes('void checkUpdates(false)'), 'opening the panel starts one background check without forcing')
+  assert.ok(source.includes('onClick: () => { if (typeof onCheckUpdate === \'function\') onCheckUpdate(true); }'), 'the manual button forces a fresh check')
+  assert.ok(source.includes('onCheckUpdate: checkUpdates'))
+  assert.ok(source.includes('updateInfo?.ok && updateInfo.updateAvailable && updateState !== \'error\''), 'stale failed checks do not advertise an update')
+  assert.ok(source.includes('className: \'fm-pill fm-pill-green fm-update-pill\''), 'an update badge is available in the top bar')
+  assert.ok(source.includes("onClick: () => setView('about')"), 'the update badge opens the About view')
+  assert.ok(source.includes('function AboutView({ t, directory, statuses, openRouter, version, updateInfo, updateState, updateError, onCheckUpdate })'))
+  assert.ok(source.includes("h('b', null, t('updateTitle'))"))
+  assert.ok(source.includes("t('updateCheckBusy') : t('updateCheck')"))
+  assert.ok(source.includes("h('summary', null, t('updateNotesTitle')), h('pre', { className: 'fm-release-notes' }, updateInfo.releaseNotes)"))
+  assert.ok(source.includes('updateInfo.sourceUrl.startsWith(\'https://github.com/\')'), 'only GitHub HTTPS source links are rendered')
+  assert.ok(source.includes("fmt(t, 'updateCheckedAt', { time: formatDateTime(updateInfo.checkedAt) })"))
+  assert.ok(source.includes("fmt(t, 'updateLastKnown'"))
+  assert.ok(source.includes('function updateCheckErrorResult'))
+  const updateErrorHelper = /function updateCheckErrorResult\([\s\S]*?\n    \}/.exec(source)
+  assert.ok(updateErrorHelper, 'update failures have their own error mapping')
+  assert.ok(!updateErrorHelper[0].includes('providerDetail'), 'GitHub diagnostics are not mislabeled as provider responses')
+  assert.ok(source.includes('setUpdateError(updateCheckErrorResult(tRef.current, result))'))
+  assert.ok(source.includes("h('span', null, updateError.main)"), 'the localized update failure reason is rendered')
+  assert.ok(source.includes("h('span', { className: 'fm-sum-ss' }, updateError.detail)"), 'raw update diagnostics stay secondary')
+  assert.ok(!source.includes('/dsh-market/api/v1/updates'), 'update checking does not depend on the market being installed')
+  assert.ok(!source.includes("'/install'") && !source.includes("'/update'"), 'the plugin only checks versions and never calls an install or update mutation')
+  assert.ok(source.includes("update_source_unavailable"), 'the update failure code is known to the client')
+  assert.ok(source.includes('className: \'fm-pill fm-pill-green fm-update-pill\''))
 })
