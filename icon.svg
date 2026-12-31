@@ -1,0 +1,11 @@
+<svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M8.2 4.9C8.55 7.15 9.45 8.05 11.7 8.4C9.45 8.75 8.55 9.65 8.2 11.9C7.85 9.65 6.95 8.75 4.7 8.4C6.95 8.05 7.85 7.15 8.2 4.9Z" fill="#F5B74A"/>
+  <circle cx="12.6" cy="23.2" r="5.1" stroke="url(#free-models-key)" stroke-width="2.8"/>
+  <path d="M16.3 19.5L28.5 7.3M23.1 12.7L26.4 16M26.3 9.5L29.3 12.5" stroke="url(#free-models-key)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <defs>
+    <linearGradient id="free-models-key" x1="9" y1="26" x2="29" y2="7" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#63B8FF"/>
+      <stop offset="1" stop-color="#4169E8"/>
+    </linearGradient>
+  </defs>
+</svg>

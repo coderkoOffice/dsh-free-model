@@ -1,0 +1,3 @@
+- insert:
+    - id: free-models-guide
+      name: '@local/dsh-free-models'
